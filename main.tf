@@ -15,7 +15,7 @@ resource "docker_network" "webapp_network" {
   name = "webapp-network"
   driver = "bridge"
   ipam_config {
-    subnet = "172.20.0.0/16"
+    subnet = "10.0.0.0/16"
   }
 }
 
