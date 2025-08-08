@@ -1,0 +1,39 @@
+---
+- name: Update packages
+  apt:
+    update_cache: yes
+
+- name: Install nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Create web directory
+  file:
+    path: "{{ web_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+
+- name: Copy website files
+  copy:
+    src: "{{ item }}"
+    dest: "{{ web_root }}/"
+    owner: www-data
+    group: www-data
+  loop:
+    - index.html
+    - style.css
+  notify: restart nginx
+
+- name: Configure nginx
+  template:
+    src: webserver-nginx.conf.j2
+    dest: /etc/nginx/sites-available/default
+  notify: restart nginx
+
+- name: Start nginx service
+  service:
+    name: nginx
+    state: started
+    enabled: yes

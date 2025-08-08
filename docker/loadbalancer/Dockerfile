@@ -1,8 +1,15 @@
-FROM nginx:alpine
+FROM ubuntu:20.04
 
-# Copy load balancer configuration
-COPY nginx.conf /etc/nginx/nginx.conf
+ENV DEBIAN_FRONTEND=noninteractive
 
-EXPOSE 80
+RUN apt-get update && \
+    apt-get install -y openssh-server nginx systemctl init-system-helpers
 
-CMD ["nginx", "-g", "daemon off;"]
+RUN mkdir /var/run/sshd
+RUN echo 'root:password' | chpasswd
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+RUN sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config
+
+EXPOSE 22 80
+
+CMD /usr/sbin/sshd -D & nginx -g "daemon off;"

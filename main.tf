@@ -15,7 +15,7 @@ resource "docker_network" "webapp_network" {
   name = "webapp-network"
   driver = "bridge"
   ipam_config {
-    subnet = "10.0.0.0/16"
+    subnet = var.network_subnet
   }
 }
 
@@ -93,6 +93,10 @@ resource "docker_container" "loadbalancer" {
   ports {
     internal = 80
     external = 80
+  }
+  ports {
+  internal = 22
+  external = 2203
   }
   
   restart = "unless-stopped"

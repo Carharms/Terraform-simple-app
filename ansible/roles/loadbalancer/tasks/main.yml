@@ -1,0 +1,21 @@
+---
+- name: Update packages
+  apt:
+    update_cache: yes
+
+- name: Install nginx
+  apt:
+    name: nginx
+    state: present
+
+- name: Configure load balancer
+  template:
+    src: loadbalancer-nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+  notify: restart nginx
+
+- name: Start nginx service
+  service:
+    name: nginx
+    state: started
+    enabled: yes
